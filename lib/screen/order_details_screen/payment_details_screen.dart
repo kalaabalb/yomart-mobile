@@ -74,7 +74,8 @@ class PaymentDetailsScreen extends StatelessWidget {
                   style: const TextStyle(color: MarketPalette.muted)),
               const SizedBox(height: 12),
               if (snapshot?.requiresProof == false)
-                const Text('No payment receipt was required for this method.', style: TextStyle(color: MarketPalette.muted))
+                const Text('No payment receipt was required for this method.',
+                    style: TextStyle(color: MarketPalette.muted))
               else if (proof?.available == true && order.sId != null) ...[
                 ClipRRect(
                     borderRadius: BorderRadius.circular(12),

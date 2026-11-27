@@ -8,7 +8,8 @@ Uri? retailerContactUri(RetailerContact contact) {
           value.replaceAll(RegExp(r'\D'), '').length < 5) {
         return null;
       }
-      return Uri(scheme: 'tel', path: value.replaceAll(RegExp(r'[().\-\s]'), ''));
+      return Uri(
+          scheme: 'tel', path: value.replaceAll(RegExp(r'[().\-\s]'), ''));
     case 'telegram':
       final username = value.replaceFirst(RegExp(r'^@'), '');
       if (!RegExp(r'^[A-Za-z0-9_]{5,32}$').hasMatch(username)) return null;
@@ -21,7 +22,8 @@ Uri? retailerContactUri(RetailerContact contact) {
       return Uri.https('wa.me', '/$digits');
     case 'email':
       if (value.length > 254 ||
-          !RegExp(r"^[A-Za-z0-9.!#$%&'*+/=_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$").hasMatch(value)) {
+          !RegExp(r"^[A-Za-z0-9.!#$%&'*+/=_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
+              .hasMatch(value)) {
         return null;
       }
       return Uri(scheme: 'mailto', path: value);

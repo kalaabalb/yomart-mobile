@@ -26,11 +26,19 @@ void main() {
   });
 
   test('legacy method records retain their previous proof behavior', () {
-    expect(StorePaymentMethod.fromJson({'code': 'cod', 'title': 'Cash'}).requiresProof, isFalse);
-    expect(StorePaymentMethod.fromJson({'code': 'cbe', 'title': 'Bank'}).requiresProof, isTrue);
+    expect(
+        StorePaymentMethod.fromJson({'code': 'cod', 'title': 'Cash'})
+            .requiresProof,
+        isFalse);
+    expect(
+        StorePaymentMethod.fromJson({'code': 'cbe', 'title': 'Bank'})
+            .requiresProof,
+        isTrue);
   });
 
-  test('order details read saved payment method snapshot and legacy orders remain valid', () {
+  test(
+      'order details read saved payment method snapshot and legacy orders remain valid',
+      () {
     final order = Order.fromJson({
       '_id': 'synthetic-order',
       'paymentMethod': 'mutable-id',
@@ -44,6 +52,7 @@ void main() {
     });
     expect(order.paymentMethodSnapshot?.name, 'Saved original method');
     expect(order.paymentMethodSnapshot?.instructions, 'Saved instructions');
-    expect(Order.fromJson({'paymentMethod': 'cod'}).paymentMethodSnapshot, isNull);
+    expect(
+        Order.fromJson({'paymentMethod': 'cod'}).paymentMethodSnapshot, isNull);
   });
 }

@@ -6,8 +6,16 @@ import 'package:http/http.dart' as http;
 import '../utility/constants.dart';
 
 const publicCatalogResources = <String>{
-  'categories', 'subCategories', 'brands', 'products', 'posters', 'stories',
-  'collections', 'store-settings', 'retailer-contacts', 'support-content',
+  'categories',
+  'subCategories',
+  'brands',
+  'products',
+  'posters',
+  'stories',
+  'collections',
+  'store-settings',
+  'retailer-contacts',
+  'support-content',
 };
 
 Set<String> catalogResourcesToRefresh(Iterable<String> changed) {
@@ -52,8 +60,11 @@ class CatalogEventParser {
     try {
       final decoded = jsonDecode(data);
       final resources = decoded is Map ? decoded['resources'] : null;
-      if (resources is List && resources.isNotEmpty &&
-          resources.every((resource) => resource is String && publicCatalogResources.contains(resource))) {
+      if (resources is List &&
+          resources.isNotEmpty &&
+          resources.every((resource) =>
+              resource is String &&
+              publicCatalogResources.contains(resource))) {
         return resources.cast<String>();
       }
     } on FormatException {
@@ -71,7 +82,8 @@ class _CatalogEventConnection {
 
 /// Lifecycle-aware, unauthenticated subscription for public catalog invalidation.
 class CatalogEventSubscription {
-  CatalogEventSubscription({required this.onChanged, http.Client Function()? clientFactory})
+  CatalogEventSubscription(
+      {required this.onChanged, http.Client Function()? clientFactory})
       : _clientFactory = clientFactory ?? http.Client.new;
 
   final void Function(List<String> resources) onChanged;
@@ -97,16 +109,22 @@ class CatalogEventSubscription {
       try {
         final activeClient = _clientFactory();
         client = activeClient;
-        final request = http.Request('GET', Uri.parse('$mainUrl/events/catalog'))
-          ..headers['Accept'] = 'text/event-stream';
-        final response = await client.send(request).timeout(const Duration(seconds: 15));
+        final request =
+            http.Request('GET', Uri.parse('$mainUrl/events/catalog'))
+              ..headers['Accept'] = 'text/event-stream';
+        final response =
+            await client.send(request).timeout(const Duration(seconds: 15));
         if (response.statusCode != 200 ||
-            !(response.headers['content-type'] ?? '').toLowerCase().contains('text/event-stream')) {
+            !(response.headers['content-type'] ?? '')
+                .toLowerCase()
+                .contains('text/event-stream')) {
           client.close();
           throw StateError('Catalog event stream is unavailable.');
         }
         final connection = _CatalogEventConnection(
-          response.stream.transform(utf8.decoder).transform(const LineSplitter()),
+          response.stream
+              .transform(utf8.decoder)
+              .transform(const LineSplitter()),
           () async => activeClient.close(),
         );
         _connection = connection;
@@ -116,7 +134,9 @@ class CatalogEventSubscription {
           if (!_running || _disposed) break;
           final changed = parser.addLine(line);
           if (changed != null) {
-            if (changed.length == 1 && changed.first == '*' && _skipFirstResync) {
+            if (changed.length == 1 &&
+                changed.first == '*' &&
+                _skipFirstResync) {
               _skipFirstResync = false;
             } else {
               onChanged(changed);
@@ -132,8 +152,10 @@ class CatalogEventSubscription {
         client?.close();
       }
       if (_running && !_disposed && generation == _generation) {
-        final seconds = failures == 0 ? 1 : (1 << (failures - 1).clamp(0, 5).toInt());
-        await _waitBeforeReconnect(Duration(seconds: seconds.clamp(1, 30).toInt()));
+        final seconds =
+            failures == 0 ? 1 : (1 << (failures - 1).clamp(0, 5).toInt());
+        await _waitBeforeReconnect(
+            Duration(seconds: seconds.clamp(1, 30).toInt()));
       }
     }
   }

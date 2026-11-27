@@ -31,16 +31,18 @@ class StorePaymentMethod {
 
   factory StorePaymentMethod.fromJson(Map<String, dynamic> json) {
     final code = json['code']?.toString() ?? '';
-    final category = json['category']?.toString() ?? switch (code) {
-      'cod' => 'cash_collection',
-      'cbe' => 'bank_transfer',
-      'telebirr' => 'mobile_wallet',
-      _ => 'other',
-    };
+    final category = json['category']?.toString() ??
+        switch (code) {
+          'cod' => 'cash_collection',
+          'cbe' => 'bank_transfer',
+          'telebirr' => 'mobile_wallet',
+          _ => 'other',
+        };
     return StorePaymentMethod(
       code: code,
       title: json['name']?.toString() ?? json['title']?.toString() ?? '',
-      subtitle: json['description']?.toString() ?? json['subtitle']?.toString() ?? '',
+      subtitle:
+          json['description']?.toString() ?? json['subtitle']?.toString() ?? '',
       enabled: json['enabled'] == true,
       instructions: json['instructions']?.toString() ?? '',
       category: category,

@@ -150,7 +150,11 @@ class DataProvider extends ChangeNotifier with WidgetsBindingObserver {
   void _refreshPublicCatalog([List<String> changed = const ['*']]) {
     if (_disposed) return;
     _pendingCatalogResources.addAll(catalogResourcesToRefresh(changed));
-    if (_catalogRefreshInFlight || _catalogRefreshScheduled || _pendingCatalogResources.isEmpty) return;
+    if (_catalogRefreshInFlight ||
+        _catalogRefreshScheduled ||
+        _pendingCatalogResources.isEmpty) {
+      return;
+    }
     _catalogRefreshScheduled = true;
     _catalogRefreshTimer?.cancel();
     _catalogRefreshTimer = Timer(const Duration(milliseconds: 200), () {
@@ -187,7 +191,8 @@ class DataProvider extends ChangeNotifier with WidgetsBindingObserver {
       'support-content': getSupportContent,
       'stories': getPublishedStories,
     };
-    return Future.wait(resources.map((resource) => loads[resource]?.call() ?? Future<Object?>.value()));
+    return Future.wait(resources
+        .map((resource) => loads[resource]?.call() ?? Future<Object?>.value()));
   }
 
   @override

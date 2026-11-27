@@ -51,9 +51,10 @@ class Order {
     }
     totalPrice = json['totalPrice']?.toDouble();
     paymentMethod = json['paymentMethod'];
-    paymentMethodSnapshot = json['paymentMethodSnapshot'] is Map<String, dynamic>
-        ? PaymentMethodSnapshot.fromJson(json['paymentMethodSnapshot'])
-        : null;
+    paymentMethodSnapshot =
+        json['paymentMethodSnapshot'] is Map<String, dynamic>
+            ? PaymentMethodSnapshot.fromJson(json['paymentMethodSnapshot'])
+            : null;
     paymentStatus = json['paymentStatus'];
     paymentProof = json['paymentProof'] != null
         ? PaymentProof.fromJson(json['paymentProof'])
@@ -104,9 +105,15 @@ class Order {
   bool get isPaymentPending => paymentStatus == 'pending';
   bool get isPaymentVerified => paymentStatus == 'verified';
   bool get isPaymentFailed => paymentStatus == 'failed';
-  bool get isCashOnDelivery => paymentMethodSnapshot?.category == 'cash_collection' || paymentMethod == 'cod';
-  bool get isBankTransfer => paymentMethodSnapshot?.category == 'bank_transfer' || paymentMethod == 'cbe';
-  bool get isMobilePayment => paymentMethodSnapshot?.category == 'mobile_wallet' || paymentMethod == 'telebirr';
+  bool get isCashOnDelivery =>
+      paymentMethodSnapshot?.category == 'cash_collection' ||
+      paymentMethod == 'cod';
+  bool get isBankTransfer =>
+      paymentMethodSnapshot?.category == 'bank_transfer' ||
+      paymentMethod == 'cbe';
+  bool get isMobilePayment =>
+      paymentMethodSnapshot?.category == 'mobile_wallet' ||
+      paymentMethod == 'telebirr';
 
   String get paymentStatusDisplay {
     switch (paymentStatus) {
@@ -172,7 +179,8 @@ class PaymentMethodSnapshot {
     required this.requiresProof,
   });
 
-  factory PaymentMethodSnapshot.fromJson(Map<String, dynamic> json) => PaymentMethodSnapshot(
+  factory PaymentMethodSnapshot.fromJson(Map<String, dynamic> json) =>
+      PaymentMethodSnapshot(
         code: json['code']?.toString() ?? '',
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',

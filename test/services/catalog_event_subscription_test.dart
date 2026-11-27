@@ -5,13 +5,15 @@ import 'package:e_commerce_flutter/services/catalog_event_subscription.dart';
 
 void main() {
   group('CatalogEventParser', () {
-    test('maps catalogue events to only the API resources that need refetching', () {
+    test('maps catalogue events to only the API resources that need refetching',
+        () {
       expect(catalogResourcesToRefresh(['products']), {'products'});
       expect(catalogResourcesToRefresh(['products', 'products']), {'products'});
       expect(catalogResourcesToRefresh(['*']), publicCatalogResources);
       expect(catalogResourcesToRefresh(['orders']), isEmpty);
     });
-    test('requests resync when connected and accepts only public resources', () {
+    test('requests resync when connected and accepts only public resources',
+        () {
       final parser = CatalogEventParser();
       expect(parser.addLine('event: catalog.resync'), isNull);
       expect(parser.addLine('data: {}'), isNull);
@@ -19,7 +21,8 @@ void main() {
 
       expect(parser.addLine('event: catalog.changed'), isNull);
       expect(parser.addLine('id: instance:1'), isNull);
-      expect(parser.addLine('data: {"resources":["products","categories"]}'), isNull);
+      expect(parser.addLine('data: {"resources":["products","categories"]}'),
+          isNull);
       expect(parser.addLine(''), ['products', 'categories']);
 
       parser.addLine('event: catalog.changed');
@@ -45,7 +48,9 @@ void main() {
     });
   });
 
-  test('event subscription resyncs, reconnects after stream close, and stops cleanly', () async {
+  test(
+      'event subscription resyncs, reconnects after stream close, and stops cleanly',
+      () async {
     var connections = 0;
     final events = <int>[];
     final subscription = CatalogEventSubscription(
@@ -55,7 +60,9 @@ void main() {
         expect(request.url.path, '/events/catalog');
         expect(request.headers['accept'], 'text/event-stream');
         expect(request.headers.containsKey('authorization'), isFalse);
-        return http.Response('event: catalog.resync\ndata: {}\n\nevent: catalog.changed\ndata: {"resources":["products"]}\n\n', 200,
+        return http.Response(
+            'event: catalog.resync\ndata: {}\n\nevent: catalog.changed\ndata: {"resources":["products"]}\n\n',
+            200,
             headers: {'content-type': 'text/event-stream'});
       }),
     );
@@ -68,7 +75,9 @@ void main() {
     expect(connections, 1);
   });
 
-  test('initial resync is suppressed after startup catalog load and duplicate SSE IDs are ignored', () async {
+  test(
+      'initial resync is suppressed after startup catalog load and duplicate SSE IDs are ignored',
+      () async {
     final changes = <int>[];
     final client = MockClient((_) async => http.Response(
           'event: catalog.resync\ndata: {}\n\nevent: catalog.changed\nid: instance:1\ndata: {"resources":["products"]}\n\n'
@@ -86,7 +95,9 @@ void main() {
     await subscription.dispose();
   });
 
-  test('foreground restart opens a fresh stream and resyncs after background pause', () async {
+  test(
+      'foreground restart opens a fresh stream and resyncs after background pause',
+      () async {
     var connections = 0;
     final subscription = CatalogEventSubscription(
       onChanged: (_) {},
@@ -105,7 +116,8 @@ void main() {
     await subscription.dispose();
   });
 
-  test('network interruption reconnects with bounded retry and no credentials', () async {
+  test('network interruption reconnects with bounded retry and no credentials',
+      () async {
     var connections = 0;
     final subscription = CatalogEventSubscription(
       onChanged: (_) {},
